@@ -7,6 +7,7 @@ from threading import Timer
 from uuid import uuid4
 
 import websocket
+from taiwan_text import ConversionError, to_taiwan
 
 URL = "ws://127.0.0.1:8765"
 WAV = Path("rec.wav")
@@ -62,7 +63,7 @@ def request_once(ws, recording):
             ws.shutdown()
 
 
-def main():
+def main(*, punctuate=False):
     started = time.monotonic()
     # The recorder deletes rec.wav on the next hotkey. Keep failed jobs under
     # unique names, even if the server only opens the file after our timeout.
@@ -91,6 +92,12 @@ def main():
         if not isinstance(text, str) or not text.strip():
             raise ValueError
 
+        stage = "CONVERSION"
+        if punctuate:
+            from punct_zh_light import add_punct_zh_light
+            text = add_punct_zh_light(text)
+        else:
+            text = to_taiwan(text.strip())
         stage = "OUTPUT"
         tmp = recording.with_suffix(".tmp")
         try:
@@ -104,6 +111,9 @@ def main():
         timing = f" inference={sec:.2f}s" if isinstance(sec, (int, float)) else ""
         print(f"OK elapsed={time.monotonic() - started:.2f}s{timing}")
         return 0
+    except ConversionError:
+        print("CONVERSION FAIL: check OpenCC Taiwan dictionaries")
+        return 10
     except (TimeoutError, websocket.WebSocketTimeoutException):
         print(f"{stage} TIMEOUT after {time.monotonic() - started:.2f}s")
         return 5 if stage == "CONNECT" else 7
@@ -116,4 +126,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(punctuate="--punctuate" in sys.argv[1:]))

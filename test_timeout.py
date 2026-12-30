@@ -20,7 +20,8 @@ from websocket_server.websocket_server import OPCODE_PING
 ROOT = Path(__file__).resolve().parent
 CLIENT = ROOT / "gpu_test_client.py"
 RUN = """
-import runpy, sys
+import os, runpy, sys
+sys.path.insert(0, os.path.dirname(sys.argv[1]))
 client = runpy.run_path(sys.argv[1])['main']
 config = client.__globals__
 config['URL'] = 'ws://127.0.0.1:' + sys.argv[2]

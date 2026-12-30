@@ -1,10 +1,9 @@
-# v0.1.2｜連續中文聽寫與 WebSocket 逾時修正
+# v0.1.2｜2026-12-30 同版更新：本機臺灣繁體聽寫
 
-按一次 Ctrl + Alt + Space 就能等候說話，停頓約 0.8 秒會分段送出，再按一次停止收音。Win + H 保持原功能。長句約每 24 秒切段，靜音不會一直寫進錄音檔。
+版本和下載連結維持不變。先前已下載 v0.1.2 的使用者，請[重新下載 STT_ZH_0.1.2.zip](https://github.com/collinsuen/Local-Whisper-STT-Windows11-ZH/releases/download/v0.1.2/STT_ZH_0.1.2.zip)，確認解壓後有 taiwan_text.py，並依[繁中更新與安裝說明](https://github.com/collinsuen/Local-Whisper-STT-Windows11-ZH/blob/v0.1.2/README.md)操作。
 
-- 每段只送一次。伺服器若回應較慢，可在 180 秒內完成辨識。原先 6 秒的連線設定不再限制等待辨識結果的時間。
-- 文字依序直接輸入，不讀寫剪貼簿。離開原視窗時暫緩輸入，停止時尚未輸入的內容可在工作目錄查找。
-- 服務失敗時保留音訊，避免下一段覆寫。等候中的片段或保留檔太多時會暫停收音，以限制記憶體和磁碟用量。
-- 請下載 STT_ZH_0.1.2.zip。完整程式包含安裝與啟動腳本、模型服務、連續聽寫及測試，Python 3.10、AutoHotkey v1.1、FFmpeg、Python 依賴與模型需另行安裝。已有 v0.1.1 的使用者只需更新 gpu_test_client.py、dictation.py 和實際執行的 whisper_main.ahk，即可沿用原服務。詳見 [安裝與升級說明](https://github.com/collinsuen/Local-Whisper-STT-Windows11-ZH/blob/v0.1.2/README.md)。
-
-Windows 上的 28 項合成及模擬測試通過，涵蓋一小時靜音、連續講話、停頓再說、手動停止、延遲、斷線和失敗保留。另以隔離控制腳本驗證焦點及啟停流程。未測實際麥克風、模型準確率及真實應用程式輸入。噪音可能觸發分段，同一視窗內的不同網頁輸入欄也可能無法區分。
+- 「我要怎么使用」會轉為「我要怎麼使用」，「电脑软件和鼠标」會轉為「電腦軟體和滑鼠」。轉換在本機執行，涵蓋連續聽寫、暫緩輸入的文字及單段輸出。既有標點、英文、數字、網址及可辨識的指令盡量保留，純中文仍可自動加標點。
+- 從原 v0.1.2 更新時，請先停止聽寫、備份檔案，在相同的 Python 3.10 環境執行 `py -3.10 -m pip install opencc==1.4.2`。在解壓目錄以 `py -3.10 -B taiwan_text.py` 驗證成功後，將 taiwan_text.py、punct_zh_light.py 和 gpu_test_client.py 複製到安裝目錄的 tmp。下次啟動聽寫即生效，不需重啟模型或更換熱鍵。
+- Ctrl + Alt + Space 開始或停止。等待第一句不限時，停頓約 0.8 秒分段，連續講話約 24 秒切段。單次請求仍有 180 秒上限。失敗時保留錄音，不自動重送。Win + H 和剪貼簿不受影響。
+- 全新安裝包含程式與測試。Python 3.10、AutoHotkey v1.1 Unicode、FFmpeg、Python 依賴和模型需另行安裝。新版安裝程式會先檢查 OpenCC，並拒絕覆寫現有安裝。
+- 詞庫無法辨識每個人名、同音字或跨段語意。獨立服務的 WebSocket 回覆仍是模型原文。Windows 上以合成文字、模擬音訊及模型驗證，未測真實語音、麥克風及應用程式收字。
